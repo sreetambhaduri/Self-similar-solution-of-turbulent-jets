@@ -19,7 +19,7 @@ r_max_fj = eta_max_fj*(z_fj-z0_fj);
 eta_min_fj = r_min/(z_fj-z0_fj);
 deta = 1e-5; % eta_min_fj;
 eta_fj = linspace(eta_min_fj,eta_max_fj,deta);
-C_m = 0.022; % Pope (2000)
+C_m = 0.022; % Calibrated on the half-width of the steady jet, Panchapakesan & Lumley (1993)
 B = 6.2; % Hussein et al. (1994)
 Re_j = 11000; % Panchapakesan & Lumley (1993)
 Re_c = B*Re_j; % Hussein et al. (1994)
@@ -39,7 +39,10 @@ eta_ur_dns_shin = xlsread('Validation_data_BCPGZ.xlsx',7,'A2:A34');
 ur_dns_shin = xlsread('Validation_data_BCPGZ.xlsx',7,'B2:B34');
 eta_upxupr_dns_shin = xlsread('Validation_data_BCPGZ.xlsx',3,'A2:A26');
 upxupr_dns_shin = xlsread('Validation_data_BCPGZ.xlsx',3,'B2:B26');
-%% DNS data Cater
+% Full DNS profile for Fig. 3(d): download Data_figure_3a.txt from https://doi.org/10.7488/ds/2107
+% (Shin et al. 2017, CC BY-NC-ND: do not add this file to GitHub)
+data_3a_shin = load('Data_figure_3a.txt');
+%% Experimental data Cater
 eta_uc_dns_cater = xlsread('Validation_data_BCPGZ.xlsx',15,'A2:A21');
 uc_dns_cater = xlsread('Validation_data_BCPGZ.xlsx',15,'B2:B21');
 eta_upxupx_dns_cater = xlsread('Validation_data_BCPGZ.xlsx',16,'A2:A21');
@@ -78,10 +81,10 @@ eta_upxupr_dns_shin_high = xlsread('Validation_data_BCPGZ.xlsx',3,'H2:H34');
 upxupr_dns_shin_high = xlsread('Validation_data_BCPGZ.xlsx',3,'I2:I34');
 eta_upxupr_dns_shin_low = xlsread('Validation_data_BCPGZ.xlsx',3,'N2:N34');
 upxupr_dns_shin_low = xlsread('Validation_data_BCPGZ.xlsx',3,'O2:O34');
-%% DNS data Boree
+%% Experimental data Boree
 eta_uc_dns_boree = xlsread('Validation_data_BCPGZ.xlsx',14,'A2:A23');
 uc_dns_boree = xlsread('Validation_data_BCPGZ.xlsx',14,'B2:B23');
-%% DNS data Lumley
+%% Experimental data Lumley
 eta_uc_dns_lumley = xlsread('Validation_data_BCPGZ.xlsx',11,'A2:A27');
 uc_dns_lumley = xlsread('Validation_data_BCPGZ.xlsx',11,'B2:B27');
 eta_ur_dns_lumley = xlsread('Validation_data_BCPGZ.xlsx',12,'A2:A27');
@@ -128,62 +131,55 @@ Fp_dj_minmax(1,1:length(C_A_minmax)) = Fp0_dj;
 Fpp_dj_minmax(1,1:length(C_A_minmax)) = Fpp0_dj;
 Fppp_dj_minmax(1,1:length(C_A_minmax)) = Fppp0_dj;
 %% Calculation loop
+etaGrid = eta_min_dj:deta:eta_max_dj;
+if etaGrid(end) < eta_max_dj
+    etaGrid(end+1) = eta_max_dj;
+end
+odeOpts = odeset('RelTol',1e-6,'AbsTol',1e-9);
 %% Steady jet
-i = 1;
-while eta_fj(i) < eta_max_fj
-    F_fj(i+1) = F_fj(i) + deta*Fp_fj(i);
-    Fp_fj(i+1) = Fp_fj(i) + deta*Fpp_fj(i);
-    Fpp_fj(i+1) = Fpp_fj(i) + deta*Fppp_fj(i);
-    eta_fj(i+1) = eta_fj(i) + deta;
-    S_fj(i) = (Fpp_fj(i)/eta_fj(i)) - (Fp_fj(i)/eta_fj(i)^2);
-    Fppp_fj(i+1) = ((F_fj(i)*Fp_fj(i)/eta_fj(i)^2) - (Fp_fj(i)^2/eta_fj(i)) - (F_fj(i)*Fpp_fj(i)/eta_fj(i))...
-                + (3*C_m^2*abs(S_fj(i))*S_fj(i)) + (S_fj(i)/Re_c))/((1/Re_c) + 2*C_m^2*abs(S_fj(i)));
-    i = i+1;
-end
+[eta_fj,y_fj] = ode15s(@(eta,y) steadyJetRHS(eta,y,C_m,Re_c), ...
+    etaGrid, [F0_fj; Fp0_fj; Fpp0_fj], odeOpts);
+
+F_fj = y_fj(:,1);
+Fp_fj = y_fj(:,2);
+Fpp_fj = y_fj(:,3);
+
 %% Decelerating jet
-i = 1;
-while eta_dj(i) < eta_max_dj
-    F_dj(i+1) = F_dj(i) + deta*Fp_dj(i);
-    Fp_dj(i+1) = Fp_dj(i) + deta*Fpp_dj(i);
-    Fpp_dj(i+1) = Fpp_dj(i) + deta*Fppp_dj(i);
-    eta_dj(i+1) = eta_dj(i) + deta;
-    S_dj(i) = (Fpp_dj(i)/eta_dj(i)) - (Fp_dj(i)/eta_dj(i)^2);
-    Fppp_dj(i+1) = ((3*F_dj(i)*Fp_dj(i)/eta_dj(i)^2) + (Fp_dj(i)^2/eta_dj(i)) - (3*F_dj(i)*Fpp_dj(i)/eta_dj(i))...
-                - (C_A*Fp_dj(i)) + (3*C_m^2*abs(S_dj(i))*S_dj(i)))/max((2*C_m^2*abs(S_dj(i))),r_min);
-    i = i+1;
-end
+[eta_dj,y_dj] = ode15s(@(eta,y) deceleratingJetRHS(eta,y,C_A,C_m,r_min), ...
+    etaGrid, [F0_dj; Fp0_dj; Fpp0_dj], odeOpts);
+
+F_dj = y_dj(:,1);
+Fp_dj = y_dj(:,2);
+Fpp_dj = y_dj(:,3);
+
 %% Decelerating jet varying C_A
-nCases = length(C_A_minmax);
-etaStart = eta_dj_minmax(1,1);
-nSteps = ceil((eta_max_dj - etaStart)/deta);
-updateEvery = max(1,ceil(nSteps/100));
+nCases = numel(C_A_minmax);
+nEta = numel(etaGrid);
+
+eta_dj_minmax = zeros(nEta,nCases);
+F_dj_minmax = zeros(nEta,nCases);
+Fp_dj_minmax = zeros(nEta,nCases);
+Fpp_dj_minmax = zeros(nEta,nCases);
+
 hWait = waitbar(0,'Starting calculations...','Name','Decelerating jet progress');
 set(findall(hWait,'Type','text'),'Interpreter','none');
-for j = 1:length(C_A_minmax)
-    i = 1;
-    while eta_dj_minmax(i,j) < eta_max_dj
-        F_dj_minmax(i+1,j) = F_dj_minmax(i,j) + deta*Fp_dj_minmax(i,j);
-        Fp_dj_minmax(i+1,j) = Fp_dj_minmax(i,j) + deta*Fpp_dj_minmax(i,j);
-        Fpp_dj_minmax(i+1,j) = Fpp_dj_minmax(i,j) + deta*Fppp_dj_minmax(i,j);
-        eta_dj_minmax(i+1,j) = eta_dj_minmax(i,j) + deta;
-        S_dj_minmax(i,j) = (Fpp_dj_minmax(i,j)/eta_dj_minmax(i,j)) - (Fp_dj_minmax(i,j)/eta_dj_minmax(i,j)^2);
-        Fppp_dj_minmax(i+1,j) = ((3*F_dj_minmax(i,j)*Fp_dj_minmax(i,j)/eta_dj_minmax(i,j)^2) + (Fp_dj_minmax(i,j)^2/eta_dj_minmax(i,j))...
-                              - (3*F_dj_minmax(i,j)*Fpp_dj_minmax(i,j)/eta_dj_minmax(i,j)) - (C_A_minmax(1,j)*Fp_dj_minmax(i,j))...
-                              + (3*C_m^2*abs(S_dj_minmax(i,j))*S_dj_minmax(i,j)))/max((2*C_m^2*abs(S_dj_minmax(i,j))),r_min);
-        i = i+1;
-        %% Updating calculation status to user with the waitbar
-        if mod(i-1,updateEvery) == 0
-            innerProgress = min((eta_dj_minmax(i,j)-etaStart)/(eta_max_dj-etaStart),1);
-            totalProgress = ((j-1) + innerProgress)/nCases;
-            waitbar(totalProgress,hWait,sprintf('Case %d of %d: %.0f%%',j,nCases,100*innerProgress));
-            drawnow limitrate
-        end
-    end
+
+for j = 1:nCases
+    [etaSol,ySol] = ode15s(@(eta,y) deceleratingJetRHS(eta,y,C_A_minmax(j),C_m,r_min), ...
+        etaGrid, [F0_dj; Fp0_dj; Fpp0_dj], odeOpts);
+
+    eta_dj_minmax(:,j) = etaSol;
+    F_dj_minmax(:,j) = ySol(:,1);
+    Fp_dj_minmax(:,j) = ySol(:,2);
+    Fpp_dj_minmax(:,j) = ySol(:,3);
+
     waitbar(j/nCases,hWait,sprintf('Completed case %d of %d',j,nCases));
 end
+
 waitbar(1,hWait,'Calculation complete');
 pause(0.2);
 close(hWait);
+
 %% Flow parameter calculations
 %% Steady jet
 u_U_fj = Fp_fj./eta_fj;
@@ -233,10 +229,8 @@ fprintf('Variation in log(K) = %.3f\n',std(logK_eta));
 fprintf('Maximum relative error = %.2f %%\n',100*max(relative_error));
 %% M/Q estimation
 %% Validation data
-if eta_uc_dns_shin(1) > 0
-    eta_shin = [0;eta_uc_dns_shin];
-    f_shin = [1;uc_dns_shin];
-end
+eta_shin = data_3a_shin(1069:2068,1); % decelerating jet
+f_shin = data_3a_shin(1069:2068,2);
 Q_shin = cumtrapz(eta_shin,eta_shin.*f_shin);
 M_shin = cumtrapz(eta_shin,eta_shin.*f_shin.^2);
 C_A_shin = M_shin./Q_shin;
@@ -268,84 +262,101 @@ cCater      = [86 180 233]/255;         % Sky blue
 cShin       = [213 94 0]/255;           % Vermilion
 cSolution   = 'k';                      % Black
 %% Axial velocity
-figure();
-scatter(eta_uc_dns_lumley,uc_dns_lumley,100,'Marker','diamond','MarkerFaceColor',cLumley,'MarkerEdgeColor',cLumley);
+figure('Units','inches','Position',[1 1 5.6 4.7]); % size in the paper
+axes('Position',[0.10 0.69 0.37 0.265]);
+h1 = scatter(eta_uc_dns_lumley,uc_dns_lumley,12,'Marker','diamond','MarkerFaceColor',cLumley,'MarkerEdgeColor',cLumley);
 hold on;
-scatter(eta_uc_dns_boree,uc_dns_boree,100,'Marker','diamond','MarkerFaceColor',cBoree,'MarkerEdgeColor',cBoree);
+h3 = scatter(eta_uc_dns_cater,uc_dns_cater,12,'Marker','diamond','MarkerFaceColor',cCater,'MarkerEdgeColor',cCater);
 hold on;
-scatter(eta_uc_dns_cater,uc_dns_cater,100,'Marker','diamond','MarkerFaceColor',cCater,'MarkerEdgeColor',cCater);
+h4 = scatter(eta_uc_dns_shin,uc_dns_shin,12,'Marker','square','MarkerFaceColor',cShin,'MarkerEdgeColor',cShin);
 hold on;
-scatter(eta_uc_dns_shin,uc_dns_shin,100,'Marker','square','MarkerFaceColor',cShin,'MarkerEdgeColor',cShin);
+h2 = scatter(eta_uc_dns_boree,uc_dns_boree,12,'Marker','diamond','MarkerFaceColor',cBoree,'MarkerEdgeColor',cBoree);
 hold on;
-plot(eta_fj,u_U_fj,'Color','r','LineWidth',2,'LineStyle','--');
+h6 = plot(eta_fj,u_U_fj,'Color','r','LineWidth',1.25,'LineStyle','--');
 hold on;
-plot(eta_dj,u_U_dj,'Color','k','LineWidth',2);
+h7 = plot(eta_dj,u_U_dj,'Color','k','LineWidth',1.25);
 x_common_uc = linspace(max(min(eta_uc_dns_shin_low),min(eta_uc_dns_shin_high)),...
         min(max(eta_uc_dns_shin_low),max(eta_uc_dns_shin_high)),300);
 y_high_uc = interp1(eta_uc_dns_shin_high,uc_dns_shin_high,x_common_uc,'linear');
 y_low_uc  = interp1(eta_uc_dns_shin_low,uc_dns_shin_low,x_common_uc,'linear');
-fill([x_common_uc fliplr(x_common_uc)],[y_high_uc fliplr(y_low_uc)],'k','FaceAlpha',0.2,'EdgeColor','none');
+h5 = fill([x_common_uc fliplr(x_common_uc)],[y_high_uc fliplr(y_low_uc)],[0.7 0.7 1],'EdgeColor','none');
+uistack(h5,'bottom');
 xlabel('$\eta$','Interpreter','latex');
 ylabel('$\overline{u}/\overline{u}_{c}$','Interpreter','latex');
 xlim([0 0.3]);
 ylim([0 1.2]);
 box on;
-pbaspect([1 1 1]);
-set(gca,'FontSize',24,'FontName','Times New Roman');
-legend({'Panchapakesan and Lumley (1993)','Bor\''{e}e et al.(1996)','Cater and Soria (2002)','Shin et al.(2017)',...
-    'Present solution: steady jet','Present solution: decelerating jet'},...
-    'Interpreter','latex','FontSize',24,'FontName','Times New Roman','Location','northeastoutside');
+set(gca,'FontSize',9,'FontName','Times New Roman');
+text(-0.24,1.08,'(a)','Units','normalized','FontSize',10);
+h = legend([h4 h2 h1 h3 h5 h7 h6],{'Shin et al. (2017), DNS, decelerating','Bor\''{e}e et al. (1996), expt., decelerating',...
+    'Panchapakesan and Lumley (1993), expt., steady','Cater and Soria (2002), expt., synthetic',...
+    'Shin et al. (2017), $\pm1$ std. dev.','present solution: decelerating jet','present solution: steady jet'},...
+    'Interpreter','latex','FontSize',9,'Box','off','NumColumns',2);
+set(h,'Position',[0.08 0.01 0.88 0.17]);
 %% Radial velocity
-figure();
-scatter(eta_ur_dns_lumley,ur_dns_lumley,100,'Marker','diamond','MarkerFaceColor',cLumley,'MarkerEdgeColor',cLumley);
+axes('Position',[0.61 0.69 0.37 0.265]);
+scatter(eta_ur_dns_lumley,ur_dns_lumley,12,'Marker','diamond','MarkerFaceColor',cLumley,'MarkerEdgeColor',cLumley);
 hold on;
-scatter(eta_ur_dns_shin,ur_dns_shin,100,'Marker','square','MarkerFaceColor',cShin,'MarkerEdgeColor',cShin);
+scatter(eta_ur_dns_shin,ur_dns_shin,12,'Marker','square','MarkerFaceColor',cShin,'MarkerEdgeColor',cShin);
 hold on;
-plot(eta_fj,v_U_fj,'Color','r','LineWidth',2,'LineStyle','--');
+plot(eta_fj,v_U_fj,'Color','r','LineWidth',1.25,'LineStyle','--');
 hold on;
-plot(eta_dj,v_U_dj,'Color','k','LineWidth',2);
+plot(eta_dj,v_U_dj,'Color','k','LineWidth',1.25);
 x_common_ur = linspace(max(min(eta_ur_dns_shin_low),min(eta_ur_dns_shin_high)),min(max(eta_ur_dns_shin_low),max(eta_ur_dns_shin_high)),300);
 y_high_ur = interp1(eta_ur_dns_shin_high,ur_dns_shin_high,x_common_ur,'linear');
 y_low_ur  = interp1(eta_ur_dns_shin_low,ur_dns_shin_low,x_common_ur,'linear');
-fill([x_common_ur fliplr(x_common_ur)],[y_high_ur fliplr(y_low_ur)],'k','FaceAlpha',0.2,'EdgeColor','none');
+h5 = fill([x_common_ur fliplr(x_common_ur)],[y_high_ur fliplr(y_low_ur)],[0.7 0.7 1],'EdgeColor','none');
+uistack(h5,'bottom');
 xlabel('$\eta$','Interpreter','latex');
 ylabel('$\overline{v}/\overline{u}_{c}$','Interpreter','latex');
 xlim([0 0.3]);
-ylim([-0.1 0.02]);
+ylim([-0.1 0.03]);
 box on;
-pbaspect([1 1 1]);
-set(gca,'FontSize',24,'FontName','Times New Roman');
-yline(0,'LineStyle','-.','Color','k','LineWidth',1.5,'HandleVisibility','off');
-legend({'Panchapakesan and Lumley (1993)','Shin et al.(2017)',...
-    'Present solution: steady jet','Present solution: decelerating jet'},...
-    'FontSize',24,'FontName','Times New Roman','Location','northeastoutside');
+set(gca,'FontSize',9,'FontName','Times New Roman');
+yline(0,'LineStyle','-','Color','k','LineWidth',0.5,'HandleVisibility','off');
+text(-0.24,1.08,'(b)','Units','normalized','FontSize',10);
 %% Reynolds stress
-figure();
-scatter(eta_upxupr_dns_lumley,upxupr_dns_lumley,100,'Marker','diamond','MarkerFaceColor',cLumley,'MarkerEdgeColor',cLumley);
+axes('Position',[0.10 0.29 0.37 0.265]);
+scatter(eta_upxupr_dns_lumley,upxupr_dns_lumley,12,'Marker','diamond','MarkerFaceColor',cLumley,'MarkerEdgeColor',cLumley);
 hold on;
-scatter(eta_upxupr_dns_cater,upxupr_dns_cater,100,'Marker','diamond','MarkerFaceColor',cCater,'MarkerEdgeColor',cCater);
+scatter(eta_upxupr_dns_cater,upxupr_dns_cater,12,'Marker','diamond','MarkerFaceColor',cCater,'MarkerEdgeColor',cCater);
 hold on;
-scatter(eta_upxupr_dns_shin,upxupr_dns_shin,100,'Marker','square','MarkerFaceColor',cShin,'MarkerEdgeColor',cShin);
+scatter(eta_upxupr_dns_shin,upxupr_dns_shin,12,'Marker','square','MarkerFaceColor',cShin,'MarkerEdgeColor',cShin);
 hold on;
-plot(eta_fj,upvp_U2_fj,'Color','r','LineWidth',2,'LineStyle','--');
+plot(eta_fj,upvp_U2_fj,'Color','r','LineWidth',1.25,'LineStyle','--');
 hold on;
-plot(eta_dj,upvp_U2_dj,'Color','k','LineWidth',2);
+plot(eta_dj,upvp_U2_dj,'Color','k','LineWidth',1.25);
 x_common_upxupr = linspace(max(min(eta_upxupr_dns_shin_low),min(eta_upxupr_dns_shin_high)),min(max(eta_upxupr_dns_shin_low),max(eta_upxupr_dns_shin_high)),300);
 y_high_upxupr = interp1(eta_upxupr_dns_shin_high,upxupr_dns_shin_high,x_common_upxupr,'linear');
 y_low_upxupr  = interp1(eta_upxupr_dns_shin_low,upxupr_dns_shin_low,x_common_upxupr,'linear');
-fill([x_common_upxupr fliplr(x_common_upxupr)],[y_high_upxupr fliplr(y_low_upxupr)],'k','FaceAlpha',0.2,'EdgeColor','none');
+h5 = fill([x_common_upxupr fliplr(x_common_upxupr)],[y_high_upxupr fliplr(y_low_upxupr)],[0.7 0.7 1],'EdgeColor','none');
+uistack(h5,'bottom');
 xlabel('$\eta$','Interpreter','latex');
 ylabel('$\overline{u''v''}/\overline{u}_{c}^{2}$','Interpreter','latex');
 xlim([0 0.3]);
 ylim([0 0.04]);
 box on;
-pbaspect([1 1 1]);
-set(gca,'FontSize',24,'FontName','Times New Roman');
-legend({'Panchapakesan and Lumley (1993)','Cater and Soria (2002)','Shin et al.(2017)',...
-    'Present solution: steady jet','Present solution: decelerating jet'},...
-    'FontSize',24,'FontName','Times New Roman','Location','northeastoutside');
+set(gca,'FontSize',9,'FontName','Times New Roman');
+text(-0.24,1.08,'(c)','Units','normalized','FontSize',10);
+%% C_A
+axes('Position',[0.61 0.29 0.37 0.265]);
+hold on;
+scatter(eta_shin(21:40:end),C_A_shin(21:40:end),12,'square','MarkerFaceColor',cShin,'MarkerEdgeColor',cShin);
+plot([0 0.5],C_A_shin_t(1)*[1 1],'-.','Color',cShin,'LineWidth',1);
+plot([eta_dj(:); 0.5],[C_A_bhaduri(:); C_A_bhaduri(end)],'k-','LineWidth',1.25); % constant beyond the edge of the jet
+plot([0 0.5],C_A_bhaduri_t(1)*[1 1],'k:','LineWidth',1);
+xlabel('$\eta$','Interpreter','latex');
+ylabel('$M/(\overline{u}_{c}Q)$','Interpreter','latex');
+xlim([0 0.5]);
+ylim([0.4 1.02]);
+box on;
+set(gca,'FontSize',9,'FontName','Times New Roman');
+text(0.02,0.455,'$C_{A}^{*}/4=0.507$','FontSize',8);
+text(0.27,0.60,'reported fit, $0.5435$','FontSize',8,'Color',cShin);
+text(-0.24,1.08,'(d)','Units','normalized','FontSize',10);
+exportgraphics(gcf,'validation_dec.eps','ContentType','vector');
 %% Axial velocity asymptote match
-figure();
+figure('Units','inches','Position',[1 1 5.6 2.6]);
 plot(eta_dj,u_U_dj,'Color','k','LineWidth',2);
 hold on;
 plot(eta_dj(idx_far),f_far_dj(idx_far),'Color',[0.85 0.1 0.1],'LineWidth',2.5,'LineStyle','--','Marker','o','MarkerSize',5, ...
@@ -356,26 +367,9 @@ xlim([0.2 0.3]);
 ylim([0 0.00005]);
 box on;
 pbaspect([1 1 1]);
-set(gca,'FontSize',24,'FontName','Times New Roman');
+set(gca,'FontSize',9,'FontName','Times New Roman');
 legend({'Present solution: decelerating jet','Far-field asymptote'},...
-    'FontSize',24,'FontName','Times New Roman','Location','northeastoutside');
-%% C_A
-figure();
-hold on;
-h1 = scatter(eta_shin,C_A_shin,100,'square','MarkerFaceColor',cShin,'MarkerEdgeColor',cShin);
-h2 = plot([0 0.3],C_A_shin_t(1)*[1 1],'--','Color',cShin,'LineWidth',2);
-h3 = plot(eta_dj,C_A_bhaduri,'k-','LineWidth',2);
-h4 = plot([0 0.3],C_A_bhaduri_t(1)*[1 1],'k--','LineWidth',2);
-xlabel('$\eta$','Interpreter','latex');
-ylabel('$M/(\overline{u}_{c}Q)$','Interpreter','latex');
-xlim([0 0.3]);
-ylim([0 1.2]);
-box on;
-pbaspect([1 1 1]);
-set(gca,'FontSize',24,'FontName','Times New Roman');
-legend([h1 h2 h3 h4],{'DNS. Shin et al. (2017)','reported fit to $C_{A}/4 = 0.5435$',...
-       'present solution','present solution. $C_{A}^{*}/4 = 0.507$'},...
-       'Interpreter','latex','FontSize',24,'FontName','Times New Roman','Location','northeastoutside');
+    'FontSize',9,'FontName','Times New Roman','Location','northeastoutside');
 %% Decelerating jet varying C_A
 %% Set cutoff value
 negativeTolerance = 1e-8;
@@ -389,8 +383,8 @@ else
     C_A_cutoff = C_A_minmax(firstBadCase);
 end
 %% Axial velocity
-figure();
-ax = gca;
+figure('Units','inches','Position',[1 1 7 2.1]); % size in the paper
+ax = axes('Position',[0.075 0.20 0.21 0.70]);
 hold(ax,'on');
 nCases = numel(C_A_minmax);
 colorMap = turbo(256);
@@ -408,13 +402,13 @@ negativeTolerance = 1e-8;
 firstBadCase = find(any(f_dj_minmax<-negativeTolerance,1),1,'first');
 for j = 1:nCases
     if isempty(firstBadCase)||j~=firstBadCase
-        plot(ax,eta_dj_minmax(:,j),u_U_dj_minmax(:,j),'Color',caseColors(j,:),'LineWidth',2);
+        plot(ax,eta_dj_minmax(1:100:end,j),u_U_dj_minmax(1:100:end,j),'Color',caseColors(j,:),'LineWidth',0.75);
     end
 end
 if ~isempty(firstBadCase)
-    hBad = plot(ax,eta_dj_minmax(:,firstBadCase),u_U_dj_minmax(:,firstBadCase),'k-','LineWidth',3);
-    legend(ax,hBad,sprintf('Eigen value: $C_{A}^{*}\\approx%.4f$',C_A_minmax(firstBadCase)),...
-            'Interpreter','latex','FontSize',24,'Location','northoutside');
+    hBad = plot(ax,eta_dj_minmax(:,firstBadCase),u_U_dj_minmax(:,firstBadCase),'k-','LineWidth',1.5);
+    legend(ax,hBad,sprintf('$C_{A}^{*}\\approx%.3f$',C_A_minmax(firstBadCase)),...
+            'Interpreter','latex','FontSize',9,'Location','southeast','Box','off');
 end
 xlabel(ax,'$\eta$','Interpreter','latex');
 ylabel(ax,'$\overline{u}/\overline{u}_{c}$','Interpreter','latex');
@@ -422,19 +416,12 @@ xlim(ax,[0 0.3]);
 ylim(ax,[-0.6 1.2]);
 box(ax,'on');
 pbaspect(ax,[1 1 1]);
-ax.FontSize = 24;
+ax.FontSize = 9;
 ax.FontName = 'Times New Roman';
 caxis(ax,[CAminPlot CAmaxPlot]);
-cb = colorbar(ax,'eastoutside');
-cb.Label.String = '$C_{A}$';
-cb.Label.Interpreter = 'latex';
-cb.Label.FontName = 'Times New Roman';
-cb.TickLabelInterpreter = 'latex';
-cb.FontName = 'Times New Roman';
-cb.FontSize = 24;
+text(-0.24,1.08,'(a)','Units','normalized','FontSize',10);
 %% Radial velocity
-figure();
-ax = gca;
+ax = axes('Position',[0.375 0.20 0.21 0.70]);
 hold(ax,'on');
 nCases = numel(C_A_minmax);
 colorMap = turbo(256);
@@ -452,13 +439,11 @@ negativeTolerance = 1e-8;
 firstBadCase = find(any(f_dj_minmax<-negativeTolerance,1),1,'first');
 for j = 1:nCases
     if isempty(firstBadCase)||j~=firstBadCase
-        plot(ax,eta_dj_minmax(:,j),v_U_dj_minmax(:,j),'Color',caseColors(j,:),'LineWidth',2);
+        plot(ax,eta_dj_minmax(1:100:end,j),v_U_dj_minmax(1:100:end,j),'Color',caseColors(j,:),'LineWidth',0.75);
     end
 end
 if ~isempty(firstBadCase)
-    hBad = plot(ax,eta_dj_minmax(:,firstBadCase),v_U_dj_minmax(:,firstBadCase),'k-','LineWidth',3);
-    legend(ax,hBad,sprintf('Eigen value: $C_{A}^{*}\\approx%.4f$',C_A_minmax(firstBadCase)),...
-            'Interpreter','latex','Location','northoutside','FontSize',24);
+    hBad = plot(ax,eta_dj_minmax(:,firstBadCase),v_U_dj_minmax(:,firstBadCase),'k-','LineWidth',1.5);
 end
 xlabel(ax,'$\eta$','Interpreter','latex');
 ylabel(ax,'$\overline{v}/\overline{u}_{c}$','Interpreter','latex');
@@ -466,19 +451,12 @@ xlim(ax,[0 0.3]);
 ylim(ax,[-0.2 0.024]);
 box(ax,'on');
 pbaspect(ax,[1 1 1]);
-ax.FontSize = 24;
+ax.FontSize = 9;
 ax.FontName = 'Times New Roman';
 caxis(ax,[CAminPlot CAmaxPlot]);
-cb = colorbar(ax,'eastoutside');
-cb.Label.String = '$C_{A}$';
-cb.Label.Interpreter = 'latex';
-cb.Label.FontName = 'Times New Roman';
-cb.TickLabelInterpreter = 'latex';
-cb.FontName = 'Times New Roman';
-cb.FontSize = 24;
+text(-0.24,1.08,'(b)','Units','normalized','FontSize',10);
 %% Reynolds stress
-figure();
-ax = gca;
+ax = axes('Position',[0.675 0.20 0.21 0.70]);
 hold(ax,'on');
 nCases = numel(C_A_minmax);
 colorMap = turbo(256);
@@ -496,13 +474,11 @@ negativeTolerance = 1e-8;
 firstBadCase = find(any(f_dj_minmax<-negativeTolerance,1),1,'first');
 for j = 1:nCases
     if isempty(firstBadCase)||j~=firstBadCase
-        plot(ax,eta_dj_minmax(:,j),upvp_U2_dj_minmax(:,j),'Color',caseColors(j,:),'LineWidth',2);
+        plot(ax,eta_dj_minmax(1:100:end,j),upvp_U2_dj_minmax(1:100:end,j),'Color',caseColors(j,:),'LineWidth',0.75);
     end
 end
 if ~isempty(firstBadCase)
-    hBad = plot(ax,eta_dj_minmax(:,firstBadCase),upvp_U2_dj_minmax(:,firstBadCase),'k-','LineWidth',3);
-    legend(ax,hBad,sprintf('Eigen value: $C_{A}^{*}\\approx%.4f$',C_A_minmax(firstBadCase)),...
-            'Interpreter','latex','Location','northoutside','FontSize',24);
+    hBad = plot(ax,eta_dj_minmax(:,firstBadCase),upvp_U2_dj_minmax(:,firstBadCase),'k-','LineWidth',1.5);
 end
 xlabel(ax,'$\eta$','Interpreter','latex');
 ylabel(ax,'$\overline{u''v''}/\overline{u}_{c}^{2}$','Interpreter','latex');
@@ -510,7 +486,7 @@ xlim(ax,[0 0.3]);
 ylim(ax,[-0.05 0.08]);
 box(ax,'on');
 pbaspect(ax,[1 1 1]);
-ax.FontSize = 24;
+ax.FontSize = 9;
 ax.FontName = 'Times New Roman';
 caxis(ax,[CAminPlot CAmaxPlot]);
 cb = colorbar(ax,'eastoutside');
@@ -519,7 +495,11 @@ cb.Label.Interpreter = 'latex';
 cb.Label.FontName = 'Times New Roman';
 cb.TickLabelInterpreter = 'latex';
 cb.FontName = 'Times New Roman';
-cb.FontSize = 24;
+cb.FontSize = 9;
+ax.Position = [0.675 0.20 0.21 0.70];
+cb.Position = [0.90 0.20 0.013 0.70];
+text(-0.24,1.08,'(c)','Units','normalized','FontSize',10);
+exportgraphics(gcf,'combined_C_Av_dec.eps','ContentType','vector');
 %% Contour generation
 %% Contour projection calculations
 z_plot_min = r_min;
@@ -561,7 +541,7 @@ V_plot(~isfinite(V_plot)) = 0;
 UV_plot(~isfinite(UV_plot)) = 0;
 %% Contour plotting
 %% Axial Velocity Contour
-figure();
+figure('Units','inches','Position',[1 1 3.4 2.6]);
 contourf(Z_full2,R_full2,U_plot,10,'LineColor','none');
 colormap('viridis_white');
 cb = colorbar;
@@ -570,7 +550,7 @@ cb.FontName = 'Times New Roman';
 xlabel('$z-z_{0}$','Interpreter','latex');
 ylabel('$r$','Interpreter','latex');
 title('$\overline{u}/\overline{u}_{c}$','Interpreter','latex');
-set(gca,'FontSize',24,'FontName','Times New Roman');
+set(gca,'FontSize',9,'FontName','Times New Roman');
 box on;
 xlim([0 1]);
 ylim([-0.3 0.3]);
@@ -578,7 +558,7 @@ axis normal;
 pbaspect([1.2 1 1]);
 caxis([0 1]);
 %% Radial Velocity Contour
-figure();
+figure('Units','inches','Position',[1 1 3.4 2.6]);
 levV = linspace(-1,1,31);
 contourf(Z_full2,R_full2,V_plot,levV,'LineColor','none');
 colormap('viridis_white');
@@ -588,7 +568,7 @@ cb.FontName = 'Times New Roman';
 xlabel('$z-z_{0}$','Interpreter','latex');
 ylabel('$r$','Interpreter','latex');
 title('$\overline{v}/\overline{u}_{c}$','Interpreter','latex');
-set(gca,'FontSize',24,'FontName','Times New Roman');
+set(gca,'FontSize',9,'FontName','Times New Roman');
 box on;
 xlim([0 1]);
 ylim([-0.3 0.3]);
@@ -596,7 +576,7 @@ axis normal;
 pbaspect([1.2 1 1]);
 caxis([-1 1]);
 %% Reynolds Stress Contour
-figure();
+figure('Units','inches','Position',[1 1 3.4 2.6]);
 levUV = linspace(-1,1,31);
 contourf(Z_full2,R_full2,UV_plot,levUV,'LineColor','none');
 colormap('viridis_white');
@@ -606,11 +586,152 @@ cb.FontName = 'Times New Roman';
 xlabel('$z-z_{0}$','Interpreter','latex');
 ylabel('$r$','Interpreter','latex');
 title('$\overline{u''v''}/\overline{u}_{c}^{2}$','Interpreter','latex');
-set(gca,'FontSize',24,'FontName','Times New Roman');
+set(gca,'FontSize',9,'FontName','Times New Roman');
 box on;
 xlim([0 1]);
 ylim([-0.3 0.3]);
 axis normal;
 pbaspect([1.2 1 1]);
 caxis([-1 1]);
+%% Fig. 2: eigenvalue of the decelerating jet
+C_As = 2.0273;                               % eigenvalue
+C_A = [1.80:0.02:2.02, C_As, 2.04:0.02:2.14, 2.15, 2.16:0.02:2.20];
+eta = deta:deta:0.4;                         % far enough out for the tail to settle
+%% Solutions (one column for each C_A)
+f = ones(length(eta),length(C_A));
+for j = 1:length(C_A)
+    [~,y] = ode15s(@(eta,y) deceleratingJetRHS(eta,y,C_A(j),C_m,r_min), ...
+        eta, [F0_dj; Fp0_dj; Fpp0_dj], odeOpts);
+    F(j) = y(end,1);
+    f(:,j) = y(:,2)./eta(:);
+end
+%% Tail amplitude, Eq. (18)
+K = f(end,:).*exp(C_A*eta(end)^2./(6*F));
+%% Color definition
+cBlue = [86 180 233]/255;                    % Sky blue
+cRed  = [213 94 0]/255;                      % Vermilion
+cGray = [0.6 0.6 0.6];
+%% Figure
+figure('Units','inches','Position',[1 1 5.6 2.6],'Color','w');
+%% (a) Axial velocity near the edge
+axes('Position',[0.11 0.17 0.37 0.72]);
+plot([0 0.4],[0 0],'Color',cGray); hold on;
+plot(eta,f(:,abs(C_A-1.90)<1e-6),'--','Color',cBlue,'LineWidth',1.5);
+plot(eta,f(:,abs(C_A-C_As)<1e-6),'k-','LineWidth',1.5);
+plot(eta,f(:,abs(C_A-2.15)<1e-6),'-.','Color',cRed,'LineWidth',1.5);
+plot(2.79*C_m^(2/3),0,'ko','MarkerFaceColor','k','MarkerSize',4);
+text(0.226,0.075,'$C_A^\ast=2.027$','FontSize',8);
+text(0.226,0.067,'sharp edge','FontSize',8);
+text(0.243,0.034,'$C_A=1.90$','FontSize',8);
+text(0.243,0.026,'Gaussian tail','FontSize',8);
+text(0.232,-0.017,'$C_A=2.15$','FontSize',8);
+text(0.232,-0.025,'reversal','FontSize',8);
+plot([0.1835 0.224],[f(18350,abs(C_A-C_As)<1e-6) 0.066],'Color',cGray);
+plot([0.238 0.248],[f(23800,abs(C_A-1.90)<1e-6) 0.022],'Color',cGray);
+plot([0.209 0.230],[f(20900,abs(C_A-2.15)<1e-6) -0.019],'Color',cGray);
+xlabel('$\eta$'); ylabel('$f(\eta)$');
+xlim([0.14 0.30]); ylim([-0.036 0.09]);
+box on; set(gca,'FontSize',9);
+text(-0.24,1.09,'(a)','Units','normalized','FontSize',10);
+%% (b) Tail amplitude
+axes('Position',[0.61 0.17 0.37 0.72]);
+plot([1.8 2.2],[0 0],'Color',cGray); hold on;
+plot(C_A(C_A<=C_As),K(C_A<=C_As),'--','Color',cBlue,'LineWidth',1.5);
+plot(C_A(C_A>=C_As),K(C_A>=C_As),'-.','Color',cRed,'LineWidth',1.5);
+plot([C_As 2.055],[0 0.12],'Color',cGray);
+plot(C_As,0,'ko','MarkerFaceColor','k','MarkerSize',4);
+text(2.05,0.15,'$C_A^\ast=2.027$','FontSize',8);
+text(1.81,0.085,'ambient must','FontSize',8);
+text(1.81,0.030,'already move','FontSize',8);
+text(1.99,-0.28,'flow reverses','FontSize',8);
+xlabel('$C_A$'); ylabel('tail amplitude, $K$');
+xlim([1.8 2.2]); ylim([-0.5 0.35]);
+box on; set(gca,'FontSize',9);
+text(-0.24,1.09,'(b)','Units','normalized','FontSize',10);
+%% Save
+exportgraphics(gcf,'C_A_eigenvalue.eps','ContentType','vector');
+%% Fig. S1: fit of C_A and t_0 to the DNS centerline velocity
+% Needs Data_figure_2b.txt from the open data of Shin et al. (2017),
+% https://doi.org/10.7488/ds/2107. Please do not add this file to GitHub (CC BY-NC-ND).
+%% DNS data: 14 axial positions, 280 times each
+A = load('Data_figure_2b.txt');
+t = A(1:280,1);                              % t*U_0/D
+G = reshape(A(1:14*280,2),280,14);           % u_c*(t-14)/(z-z_0), one column per position
+G = G./(t-14);                               % u_c/(z-z_0)
+G = G(t>=22,:); t = t(t>=22);                % plotted times
+Gf = G(t>=40,:); tf = t(t>=40);              % fitted times
+%% For each C_A, find the best t_0 and the rms deviation from Eq. (9)
+C_A = 1.7:0.005:2.6;
+for i = 1:length(C_A)
+    a = C_A(i)*Gf.*tf - 1;                   % deviation = a - b*t_0
+    b = C_A(i)*Gf;
+    t0(i) = sum(sum(a.*b))/sum(sum(b.^2));   % least squares
+    rms_dev(i) = 100*sqrt(mean(mean((a - b*t0(i)).^2)));
+end
+C_As = 2.0273;                               % eigenvalue
+t0s = interp1(C_A,t0,C_As); t0r = interp1(C_A,t0,2.2);
+fprintf('t_0 = %.1f for C_A*, %.1f for C_A = 2.2\n',t0s,t0r);
+fprintf('Best fit: C_A = %.2f, t_0 = %.1f\n',C_A(rms_dev==min(rms_dev)),t0(rms_dev==min(rms_dev)));
+%% Color definition
+cBlue = [86 180 233]/255;                    % Sky blue
+cRed  = [213 94 0]/255;                      % Vermilion
+cGray = [0.78 0.78 0.78];
+%% Figure
+figure('Units','inches','Position',[1 1 5.6 2.6],'Color','w');
+%% (a) Centerline velocity
+axes('Position',[0.11 0.17 0.37 0.72]);
+h = plot(t,1./G,'Color',cGray,'LineWidth',0.5); hold on;
+h1 = plot(t,1./mean(G,2),'k-','LineWidth',1.5);
+h2 = plot([22 69],2.2*([22 69]-t0r),'--','Color',cRed,'LineWidth',1.5);
+h3 = plot([22 69],C_As*([22 69]-t0s),'-','Color',cBlue,'LineWidth',1.5);
+plot([40 40],[0 95],'k:');
+text(41,8,'fit $\rightarrow$','FontSize',8);
+xlabel('$tU_0/D$'); ylabel('$(z-z_0)U_0/(\overline{u}_cD)$');
+xlim([22 69]); ylim([0 190]);
+box on; set(gca,'FontSize',9,'YTick',0:50:150);
+legend([h2 h3 h1 h(1)],{sprintf('$C_A=2.2$, $t_0=%.1fD/U_0$',t0r), ...
+    sprintf('$C_A=C_A^\\ast$, $t_0=%.1fD/U_0$',t0s),'DNS, mean','DNS, each position'}, ...
+    'Interpreter','latex','FontSize',7,'Location','northwest','Box','off','Color','none');
+text(-0.24,1.09,'(a)','Units','normalized','FontSize',10);
+%% (b) Deviation of the fit
+axes('Position',[0.61 0.17 0.37 0.72]);
+fill([1.9 2.2 2.2 1.9],[9.8 9.8 11.6 11.6],[0.92 0.92 0.92],'EdgeColor','none'); hold on;
+plot(C_A,rms_dev,'k-','LineWidth',1.5);
+plot(C_As,interp1(C_A,rms_dev,C_As),'o','Color',cBlue,'MarkerFaceColor',cBlue,'MarkerSize',5);
+plot(2.2,interp1(C_A,rms_dev,2.2),'s','Color',cRed,'MarkerFaceColor',cRed,'MarkerSize',5);
+text(1.93,10.07,'$C_A^\ast$','FontSize',8);
+text(2.22,10.1,'reported','FontSize',8);
+text(2.05,11.38,'range of','FontSize',8,'HorizontalAlignment','center');
+text(2.05,11.24,'fits','FontSize',8,'HorizontalAlignment','center');
+xlabel('$C_A$'); ylabel('rms deviation (\%)');
+xlim([1.7 2.6]); ylim([9.8 11.6]);
+box on; set(gca,'FontSize',9,'Layer','top','YTick',10:0.5:11.5);
+text(-0.24,1.09,'(b)','Units','normalized','FontSize',10);
+%% Save
+exportgraphics(gcf,'C_A_refit.eps','ContentType','vector');
+%% The ODE functions
+function dydeta = steadyJetRHS(eta,y,C_m,Re_c)
+F = y(1);
+Fp = y(2);
+Fpp = y(3);
+
+S = Fpp/eta - Fp/eta^2;
+Fppp = ((F*Fp/eta^2) - (Fp^2/eta) - (F*Fpp/eta) + ...
+    (3*C_m^2*abs(S)*S) + (S/Re_c)) / ((1/Re_c) + 2*C_m^2*abs(S));
+
+dydeta = [Fp; Fpp; Fppp];
+end
+
+function dydeta = deceleratingJetRHS(eta,y,C_A,C_m,r_min)
+etaEff = max(eta,r_min);
+F = y(1);
+Fp = y(2);
+Fpp = y(3);
+
+S = Fpp/etaEff - Fp/etaEff^2;
+Fppp = ((3*F*Fp/etaEff^2) + (Fp^2/etaEff) - (3*F*Fpp/etaEff) - (C_A*Fp) + ...
+    (3*C_m^2*abs(S)*S)) / max(2*C_m^2*abs(S),r_min);
+
+dydeta = [Fp; Fpp; Fppp];
+end
 %% End of MATLAB code

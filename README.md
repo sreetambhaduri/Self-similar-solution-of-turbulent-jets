@@ -1,7 +1,7 @@
 # Self-similar solution of turbulent jets
 
-This repository contains MATLAB source code for computing self-similar solutions for steady free jets and decelerating turbulent jets. Euler's
-method is used to solve the third-order ordinary differential equations for both jets.
+This repository contains MATLAB source code for computing self-similar solutions for steady free jets and decelerating turbulent jets. MATLAB's
+`ode15s` is used to solve the third-order ordinary differential equations for both jets.
 
 The following data files are required as inputs:
 
