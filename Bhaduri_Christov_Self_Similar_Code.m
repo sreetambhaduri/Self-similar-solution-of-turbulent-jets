@@ -40,12 +40,12 @@ ur_dns_shin = xlsread('Validation_data_BCPGZ.xlsx',7,'B2:B34');
 eta_upxupr_dns_shin = xlsread('Validation_data_BCPGZ.xlsx',3,'A2:A26');
 upxupr_dns_shin = xlsread('Validation_data_BCPGZ.xlsx',3,'B2:B26');
 %% DNS data Cater
-eta_uc_dns_cater = xlsread('Validation_data_BCPGZ.xlsx',18,'A2:A21');
-uc_dns_cater = xlsread('Validation_data_BCPGZ.xlsx',18,'B2:B21');
-eta_upxupx_dns_cater = xlsread('Validation_data_BCPGZ.xlsx',19,'A2:A21');
-upxupx_dns_cater = xlsread('Validation_data_BCPGZ.xlsx',19,'B2:B21');
-eta_upxupr_dns_cater = xlsread('Validation_data_BCPGZ.xlsx',20,'A2:A21');
-upxupr_dns_cater = xlsread('Validation_data_BCPGZ.xlsx',20,'B2:B21');
+eta_uc_dns_cater = xlsread('Validation_data_BCPGZ.xlsx',15,'A2:A21');
+uc_dns_cater = xlsread('Validation_data_BCPGZ.xlsx',15,'B2:B21');
+eta_upxupx_dns_cater = xlsread('Validation_data_BCPGZ.xlsx',16,'A2:A21');
+upxupx_dns_cater = xlsread('Validation_data_BCPGZ.xlsx',16,'B2:B21');
+eta_upxupr_dns_cater = xlsread('Validation_data_BCPGZ.xlsx',17,'A2:A21');
+upxupr_dns_cater = xlsread('Validation_data_BCPGZ.xlsx',17,'B2:B21');
 %% C_A data Shin
 t_tau1 = xlsread('C_A.xlsx',1,'A2:A21');
 invC_A1 = xlsread('C_A.xlsx',1,'B2:B21');
@@ -79,22 +79,15 @@ upxupr_dns_shin_high = xlsread('Validation_data_BCPGZ.xlsx',3,'I2:I34');
 eta_upxupr_dns_shin_low = xlsread('Validation_data_BCPGZ.xlsx',3,'N2:N34');
 upxupr_dns_shin_low = xlsread('Validation_data_BCPGZ.xlsx',3,'O2:O34');
 %% DNS data Boree
-eta_uc_dns_boree = xlsread('Validation_data_BCPGZ.xlsx',17,'A2:A23');
-uc_dns_boree = xlsread('Validation_data_BCPGZ.xlsx',17,'B2:B23');
-%% DNS data Nottale
-eta_uc_dns_nottale = xlsread('Validation_data_BCPGZ.xlsx',12,'A2:A35');
-uc_dns_nottale = xlsread('Validation_data_BCPGZ.xlsx',12,'B2:B35');
-eta_ur_dns_nottale = xlsread('Validation_data_BCPGZ.xlsx',13,'A2:A32');
-ur_dns_nottale = xlsread('Validation_data_BCPGZ.xlsx',13,'B2:B32');
-eta_upxupr_dns_nottale = xlsread('Validation_data_BCPGZ.xlsx',11,'A2:A51');
-upxupr_dns_nottale = xlsread('Validation_data_BCPGZ.xlsx',11,'B2:B51');
+eta_uc_dns_boree = xlsread('Validation_data_BCPGZ.xlsx',14,'A2:A23');
+uc_dns_boree = xlsread('Validation_data_BCPGZ.xlsx',14,'B2:B23');
 %% DNS data Lumley
-eta_uc_dns_lumley = xlsread('Validation_data_BCPGZ.xlsx',14,'A2:A27');
-uc_dns_lumley = xlsread('Validation_data_BCPGZ.xlsx',14,'B2:B27');
-eta_ur_dns_lumley = xlsread('Validation_data_BCPGZ.xlsx',15,'A2:A27');
-ur_dns_lumley = xlsread('Validation_data_BCPGZ.xlsx',15,'B2:B27');
-eta_upxupr_dns_lumley = xlsread('Validation_data_BCPGZ.xlsx',16,'A2:A38');
-upxupr_dns_lumley = xlsread('Validation_data_BCPGZ.xlsx',16,'B2:B38');
+eta_uc_dns_lumley = xlsread('Validation_data_BCPGZ.xlsx',11,'A2:A27');
+uc_dns_lumley = xlsread('Validation_data_BCPGZ.xlsx',11,'B2:B27');
+eta_ur_dns_lumley = xlsread('Validation_data_BCPGZ.xlsx',12,'A2:A27');
+ur_dns_lumley = xlsread('Validation_data_BCPGZ.xlsx',12,'B2:B27');
+eta_upxupr_dns_lumley = xlsread('Validation_data_BCPGZ.xlsx',13,'A2:A38');
+upxupr_dns_lumley = xlsread('Validation_data_BCPGZ.xlsx',13,'B2:B38');
 %% Time constant
 for i = 1:length(invC_A1)
     t_tauv(i) = (t_tau1(i)+t_tau2(i)+t_tau3(i)+t_tau4(i)+t_tau5(i)+t_tau6(i)+t_tau7(i)+t_tau8(i)+t_tau9(i))/9;
@@ -273,7 +266,6 @@ cLumley     = [240 228 66]/255;         % Golden yellow
 cBoree      = [204 121 167]/255;        % Reddish purple
 cCater      = [86 180 233]/255;         % Sky blue
 cShin       = [213 94 0]/255;           % Vermilion
-cNottale    = [0 158 115]/255;          % Bluish green
 cSolution   = 'k';                      % Black
 %% Axial velocity
 figure();
@@ -284,8 +276,6 @@ hold on;
 scatter(eta_uc_dns_cater,uc_dns_cater,100,'Marker','diamond','MarkerFaceColor',cCater,'MarkerEdgeColor',cCater);
 hold on;
 scatter(eta_uc_dns_shin,uc_dns_shin,100,'Marker','square','MarkerFaceColor',cShin,'MarkerEdgeColor',cShin);
-hold on;
-scatter(eta_uc_dns_nottale,uc_dns_nottale,100,'Marker','square','MarkerFaceColor',cNottale,'MarkerEdgeColor',cNottale);
 hold on;
 plot(eta_fj,u_U_fj,'Color','r','LineWidth',2,'LineStyle','--');
 hold on;
@@ -303,15 +293,13 @@ box on;
 pbaspect([1 1 1]);
 set(gca,'FontSize',24,'FontName','Times New Roman');
 legend({'Panchapakesan and Lumley (1993)','Bor\''{e}e et al.(1996)','Cater and Soria (2002)','Shin et al.(2017)',...
-    'Nottale and Lehner (2024)','Present solution: steady jet','Present solution: decelerating jet'},...
+    'Present solution: steady jet','Present solution: decelerating jet'},...
     'Interpreter','latex','FontSize',24,'FontName','Times New Roman','Location','northeastoutside');
 %% Radial velocity
 figure();
 scatter(eta_ur_dns_lumley,ur_dns_lumley,100,'Marker','diamond','MarkerFaceColor',cLumley,'MarkerEdgeColor',cLumley);
 hold on;
 scatter(eta_ur_dns_shin,ur_dns_shin,100,'Marker','square','MarkerFaceColor',cShin,'MarkerEdgeColor',cShin);
-hold on;
-scatter(eta_ur_dns_nottale,ur_dns_nottale,100,'Marker','square','MarkerFaceColor',cNottale,'MarkerEdgeColor',cNottale);
 hold on;
 plot(eta_fj,v_U_fj,'Color','r','LineWidth',2,'LineStyle','--');
 hold on;
@@ -328,7 +316,7 @@ box on;
 pbaspect([1 1 1]);
 set(gca,'FontSize',24,'FontName','Times New Roman');
 yline(0,'LineStyle','-.','Color','k','LineWidth',1.5,'HandleVisibility','off');
-legend({'Panchapakesan and Lumley (1993)','Shin et al.(2017)','Nottale and Lehner (2024)',...
+legend({'Panchapakesan and Lumley (1993)','Shin et al.(2017)',...
     'Present solution: steady jet','Present solution: decelerating jet'},...
     'FontSize',24,'FontName','Times New Roman','Location','northeastoutside');
 %% Reynolds stress
@@ -338,8 +326,6 @@ hold on;
 scatter(eta_upxupr_dns_cater,upxupr_dns_cater,100,'Marker','diamond','MarkerFaceColor',cCater,'MarkerEdgeColor',cCater);
 hold on;
 scatter(eta_upxupr_dns_shin,upxupr_dns_shin,100,'Marker','square','MarkerFaceColor',cShin,'MarkerEdgeColor',cShin);
-hold on;
-scatter(eta_upxupr_dns_nottale,upxupr_dns_nottale,100,'Marker','square','MarkerFaceColor',cNottale,'MarkerEdgeColor',cNottale);
 hold on;
 plot(eta_fj,upvp_U2_fj,'Color','r','LineWidth',2,'LineStyle','--');
 hold on;
@@ -355,7 +341,7 @@ ylim([0 0.04]);
 box on;
 pbaspect([1 1 1]);
 set(gca,'FontSize',24,'FontName','Times New Roman');
-legend({'Panchapakesan and Lumley (1993)','Cater and Soria (2002)','Shin et al.(2017)','Nottale and Lehner (2024)',...
+legend({'Panchapakesan and Lumley (1993)','Cater and Soria (2002)','Shin et al.(2017)',...
     'Present solution: steady jet','Present solution: decelerating jet'},...
     'FontSize',24,'FontName','Times New Roman','Location','northeastoutside');
 %% Axial velocity asymptote match
