@@ -17,5 +17,3 @@ The following data files are required as inputs:
 3. Cater, J. E., & Soria, J. (2002). The evolution of round zero-net-mass-flux jets. Journal of Fluid Mechanics, 472, 167–200.
 
 4. Shin, D. H., Aspden, A. J., & Richardson, E. S. (2017). Self-similar properties of decelerating turbulent jets. Journal of Fluid Mechanics, 833, R1.
-
-5. Nottale, L., & Lehner, T. (2024). The turbulent jet in the scale-relativity framework. Physics of Fluids, 36(4), 045118.
