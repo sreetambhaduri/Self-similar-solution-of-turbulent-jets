@@ -79,8 +79,8 @@ upxupr_dns_shin_high = xlsread('Validation_data_BCPGZ.xlsx',3,'I2:I34');
 eta_upxupr_dns_shin_low = xlsread('Validation_data_BCPGZ.xlsx',3,'N2:N34');
 upxupr_dns_shin_low = xlsread('Validation_data_BCPGZ.xlsx',3,'O2:O34');
 %% DNS data Boree
-eta_uc_dns_boree = xlsread('Validation_data_BCPGZ.xlsx',17,'A2:A20');
-uc_dns_boree = xlsread('Validation_data_BCPGZ.xlsx',17,'B2:B20');
+eta_uc_dns_boree = xlsread('Validation_data_BCPGZ.xlsx',17,'A2:A23');
+uc_dns_boree = xlsread('Validation_data_BCPGZ.xlsx',17,'B2:B23');
 %% DNS data Nottale
 eta_uc_dns_nottale = xlsread('Validation_data_BCPGZ.xlsx',12,'A2:A35');
 uc_dns_nottale = xlsread('Validation_data_BCPGZ.xlsx',12,'B2:B35');
@@ -93,8 +93,8 @@ eta_uc_dns_lumley = xlsread('Validation_data_BCPGZ.xlsx',14,'A2:A27');
 uc_dns_lumley = xlsread('Validation_data_BCPGZ.xlsx',14,'B2:B27');
 eta_ur_dns_lumley = xlsread('Validation_data_BCPGZ.xlsx',15,'A2:A27');
 ur_dns_lumley = xlsread('Validation_data_BCPGZ.xlsx',15,'B2:B27');
-eta_upxupr_dns_lumley = xlsread('Validation_data_BCPGZ.xlsx',16,'A2:A42');
-upxupr_dns_lumley = xlsread('Validation_data_BCPGZ.xlsx',16,'B2:B42');
+eta_upxupr_dns_lumley = xlsread('Validation_data_BCPGZ.xlsx',16,'A2:A38');
+upxupr_dns_lumley = xlsread('Validation_data_BCPGZ.xlsx',16,'B2:B38');
 %% Time constant
 for i = 1:length(invC_A1)
     t_tauv(i) = (t_tau1(i)+t_tau2(i)+t_tau3(i)+t_tau4(i)+t_tau5(i)+t_tau6(i)+t_tau7(i)+t_tau8(i)+t_tau9(i))/9;
