@@ -98,7 +98,7 @@ for i = 1:length(invC_A1)
 end
 C_Amax = 4;
 C_Amin = 1;
-C_A = 2.027; % Satisfying the admissibility limit if C_A, Shin et al.(2017) C_A = 2.17
+C_A = 2.0273; % Satisfying the admissibility limit if C_A, Shin et al.(2017) C_A = 2.17
 C_A_minmax = unique(round([C_Amin:0.01:C_Amax,2.025:0.0001:2.028],4));
 %% Boundary conditions
 %% Steady jet
@@ -407,7 +407,7 @@ for j = 1:nCases
 end
 if ~isempty(firstBadCase)
     hBad = plot(ax,eta_dj_minmax(:,firstBadCase),u_U_dj_minmax(:,firstBadCase),'k-','LineWidth',1.5);
-    legend(ax,hBad,sprintf('$C_{A}^{*}\\approx%.3f$',C_A_minmax(firstBadCase)),...
+    hLeg = legend(ax,hBad,sprintf('$C_{A}^{*}\\approx%.3f$',C_A_minmax(firstBadCase)),...
             'Interpreter','latex','FontSize',9,'Location','southeast','Box','off');
 end
 xlabel(ax,'$\eta$','Interpreter','latex');
@@ -499,6 +499,7 @@ cb.FontSize = 9;
 ax.Position = [0.675 0.20 0.21 0.70];
 cb.Position = [0.90 0.20 0.013 0.70];
 text(-0.24,1.08,'(c)','Units','normalized','FontSize',10);
+hLeg.Position = hLeg.Position + [-0.025 -0.045 0 0]; % clear of the curves
 exportgraphics(gcf,'combined_C_Av_dec.eps','ContentType','vector');
 %% Contour generation
 %% Contour projection calculations
@@ -717,7 +718,7 @@ Fpp = y(3);
 
 S = Fpp/eta - Fp/eta^2;
 Fppp = ((F*Fp/eta^2) - (Fp^2/eta) - (F*Fpp/eta) + ...
-    (3*C_m^2*abs(S)*S) + (S/Re_c)) / ((1/Re_c) + 2*C_m^2*abs(S));
+    (3*C_m^2*abs(S)*S)) / max(2*C_m^2*abs(S),1e-6);
 
 dydeta = [Fp; Fpp; Fppp];
 end
@@ -730,7 +731,7 @@ Fpp = y(3);
 
 S = Fpp/etaEff - Fp/etaEff^2;
 Fppp = ((3*F*Fp/etaEff^2) + (Fp^2/etaEff) - (3*F*Fpp/etaEff) - (C_A*Fp) + ...
-    (3*C_m^2*abs(S)*S)) / max(2*C_m^2*abs(S),r_min);
+    (3*C_m^2*abs(S)*S)) / max(2*C_m^2*abs(S),1e-6);
 
 dydeta = [Fp; Fpp; Fppp];
 end
